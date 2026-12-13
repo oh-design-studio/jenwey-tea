@@ -39,6 +39,7 @@ export interface ShopProduct {
   images: {
     src: string;
     alt: string;
+    fit?: "cover" | "contain";
   }[];
   description: string;
   bestBefore: string;
@@ -85,6 +86,7 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       {
         src: "/images/shop/product-1/img-4.webp",
         alt: "Zin chocolate ingredients, nutrition facts, storage and allergen information",
+        fit: "contain",
       },
     ],
     description:

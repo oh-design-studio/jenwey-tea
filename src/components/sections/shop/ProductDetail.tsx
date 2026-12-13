@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import type { ShopProduct } from "@/data/shop-products";
@@ -22,6 +23,84 @@ export function ProductDetail({ product }: ProductDetailProps) {
     "storage"
   );
   const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setLightboxIndex(null);
+      } else if (event.key === "ArrowLeft" && product.images.length > 1) {
+        setLightboxIndex((prev) =>
+          prev === null
+            ? null
+            : (prev - 1 + product.images.length) % product.images.length
+        );
+      } else if (event.key === "ArrowRight" && product.images.length > 1) {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev + 1) % product.images.length
+        );
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [lightboxIndex, product.images.length]);
+
+  const slideToIndex = (index: number) => {
+    const container = sliderRef.current;
+    if (!container || product.images.length === 0) return;
+
+    const total = product.images.length;
+    const targetIndex = ((index % total) + total) % total;
+    const firstChild = container.children[0] as HTMLElement | undefined;
+    const targetChild = container.children[targetIndex] as
+      | HTMLElement
+      | undefined;
+
+    if (firstChild && targetChild) {
+      container.scrollTo({
+        left: targetChild.offsetLeft - firstChild.offsetLeft,
+        behavior: "smooth",
+      });
+    }
+    setActiveSlide(targetIndex);
+  };
+
+  const handleSliderScroll = () => {
+    const container = sliderRef.current;
+    if (!container || product.images.length === 0) return;
+
+    const firstChild = container.children[0] as HTMLElement | undefined;
+    if (!firstChild) return;
+
+    const baseOffset = firstChild.offsetLeft;
+    const scrollLeft = container.scrollLeft;
+    let closestIndex = 0;
+    let minDistance = Number.POSITIVE_INFINITY;
+
+    for (let i = 0; i < container.children.length; i += 1) {
+      const child = container.children[i] as HTMLElement;
+      const distance = Math.abs(child.offsetLeft - baseOffset - scrollLeft);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = i;
+      }
+    }
+
+    if (closestIndex !== activeSlide) {
+      setActiveSlide(closestIndex);
+    }
+  };
 
   const decrementQty = () => {
     setQuantity((prev) => Math.max(1, prev - 1));
@@ -74,24 +153,79 @@ export function ProductDetail({ product }: ProductDetailProps) {
         </nav>
 
         {/* Main 2-Column Product Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-start">
-          {/* Left Column: Stacked Product Images */}
-          <div className="lg:col-span-6 flex flex-col gap-4 sm:gap-5">
-            {product.images.map((image, index) => (
-              <div
-                key={image.src}
-                className="relative w-full aspect-square bg-[#f7f7f7] overflow-hidden border border-neutral-100"
-              >
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  fill
-                  loading={index === 0 ? "eager" : undefined}
-                  sizes="(min-width: 1024px) 580px, 100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-            ))}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-12 xl:gap-16 items-start">
+          {/* Left Column: Mobile Horizontal Slider / Desktop Stacked Images */}
+          <div className="relative lg:col-span-6">
+            <div
+              ref={sliderRef}
+              onScroll={handleSliderScroll}
+              className="flex flex-row items-center lg:items-stretch lg:flex-col gap-3 sm:gap-4 lg:gap-5 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 overflow-x-auto lg:overflow-visible snap-x snap-mandatory lg:snap-none scroll-pl-4 sm:scroll-pl-6 lg:scroll-pl-0 scroll-smooth [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {product.images.map((image, index) => (
+                <button
+                  key={image.src}
+                  type="button"
+                  onClick={() => setLightboxIndex(index)}
+                  aria-label={`View full size: ${image.alt}`}
+                  className="relative block shrink-0 w-[76%] sm:w-[68%] lg:w-full snap-start aspect-[6/5] lg:aspect-auto bg-white border border-neutral-100 overflow-hidden rounded-[4px] lg:rounded-none p-0 text-left cursor-zoom-in"
+                >
+                  <Image
+                    src={image.src}
+                    alt={image.alt}
+                    width={1200}
+                    height={1200}
+                    loading={index === 0 ? "eager" : undefined}
+                    sizes="(min-width: 1024px) 580px, 76vw"
+                    className={`w-full h-full lg:h-auto block ${
+                      image.fit === "contain" ? "object-contain" : "object-cover"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+
+            {product.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => slideToIndex(activeSlide - 1)}
+                  aria-label="Previous product image"
+                  className="lg:hidden absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/65 hover:bg-white/90 text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M19 12H5" />
+                    <path d="M11 18l-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => slideToIndex(activeSlide + 1)}
+                  aria-label="Next product image"
+                  className="lg:hidden absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/65 hover:bg-white/90 text-neutral-900 flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-4 h-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </>
+            )}
           </div>
 
           {/* Right Column: Product Info, Actions & Accordions */}
@@ -319,6 +453,116 @@ export function ProductDetail({ product }: ProductDetailProps) {
           </div>
         </div>
       </div>
+
+      {lightboxIndex !== null &&
+        product.images[lightboxIndex] &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={product.images[lightboxIndex].alt}
+            onClick={() => setLightboxIndex(null)}
+            className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 sm:p-8 cursor-pointer"
+          >
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                setLightboxIndex(null);
+              }}
+              aria-label="Close full size image"
+              className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 6L6 18" />
+                <path d="M6 6l12 12" />
+              </svg>
+            </button>
+
+            {product.images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setLightboxIndex(
+                      (lightboxIndex - 1 + product.images.length) %
+                        product.images.length
+                    );
+                  }}
+                  aria-label="Previous image"
+                  className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M19 12H5" />
+                    <path d="M11 18l-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setLightboxIndex(
+                      (lightboxIndex + 1) % product.images.length
+                    );
+                  }}
+                  aria-label="Next image"
+                  className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <svg
+                    className="w-5 h-5"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </>
+            )}
+
+            <Image
+              src={product.images[lightboxIndex].src}
+              alt={product.images[lightboxIndex].alt}
+              width={1200}
+              height={1200}
+              sizes="92vw"
+              priority
+              onClick={(event) => event.stopPropagation()}
+              className="w-[min(92vw,76vh)] h-auto object-contain select-none cursor-default"
+            />
+
+            {product.images.length > 1 && (
+              <span
+                onClick={(event) => event.stopPropagation()}
+                className="font-mulish text-xs tracking-wider text-white/80 absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 cursor-default"
+              >
+                {lightboxIndex + 1} / {product.images.length}
+              </span>
+            )}
+          </div>,
+          document.body
+        )}
     </section>
   );
 }
