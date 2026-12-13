@@ -1,12 +1,12 @@
 import { Navbar } from "@/components/navbar";
-import { Hero } from "@/components/hero";
-import { ProudlyServed } from "@/components/proudly-served";
-import { HospitalityPartner } from "@/components/hospitality-partner";
-import { StickyShowcase } from "@/components/sections/StickyShowcase";
-import { IndulgeLuxury } from "@/components/sections/IndulgeLuxury";
-import { BoutiqueCollection } from "@/components/sections/BoutiqueCollection";
-import { LisasJournal } from "@/components/sections/LisasJournal";
-import { AboutUs } from "@/components/sections/AboutUs";
+import { Hero } from "@/components/sections/homepage/Hero";
+import { ProudlyServed } from "@/components/sections/homepage/ProudlyServed";
+import { HospitalityPartner } from "@/components/sections/homepage/HospitalityPartner";
+import { StickyShowcase } from "@/components/sections/homepage/StickyShowcase";
+import { IndulgeLuxury } from "@/components/sections/homepage/IndulgeLuxury";
+import { BoutiqueCollection } from "@/components/sections/homepage/BoutiqueCollection";
+import { LisasJournal } from "@/components/sections/homepage/LisasJournal";
+import { AboutUs } from "@/components/sections/homepage/AboutUs";
 import { FooterSection } from "@/components/sections/FooterSection";
 import { FloatingActionButtons } from "@/components/floating-action-buttons";
 

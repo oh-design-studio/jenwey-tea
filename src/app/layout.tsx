@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter, Libre_Baskerville } from "next/font/google";
+import { Playfair_Display, Inter, Libre_Baskerville, Mulish } from "next/font/google";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
 import "./globals.css";
 
@@ -25,6 +25,12 @@ const libreBaskerville = Libre_Baskerville({
   display: "swap",
 });
 
+const mulish = Mulish({
+  subsets: ["latin"],
+  variable: "--font-mulish",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Jenwey Tea Co. | Luxury Loose Leaf Tea & Hospitality",
   description: "Boutique loose-leaf tea blends and luxury hospitality tea.",
@@ -38,9 +44,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${playfair.variable} ${inter.variable} ${libreBaskerville.variable} h-full antialiased dark`}
+      suppressHydrationWarning
+      className={`${playfair.variable} ${inter.variable} ${libreBaskerville.variable} ${mulish.variable} antialiased dark`}
     >
-      <body className="font-sans min-h-full flex flex-col bg-[#131313] text-[#f5f5f5] antialiased">
+      <body className="font-sans min-h-screen flex flex-col bg-[#131313] text-[#f5f5f5] antialiased">
         <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>

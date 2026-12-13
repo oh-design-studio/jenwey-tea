@@ -33,10 +33,10 @@ const TESTIMONIALS = [
 const MENU_LINKS = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "#shop" },
-  { label: "About Us", href: "#about-us" },
-  { label: "Lisa's Journal", href: "#journal" },
+  { label: "About Us", href: "/about-us" },
+  { label: "Lisa's Journal", href: "/journal" },
   { label: "Wholesale", href: "#wholesale" },
-  { label: "Contact Us", href: "#contact" },
+  { label: "Contact Us", href: "/contact-us" },
 ];
 
 const TEA_LINKS = [
@@ -53,7 +53,15 @@ const SUPPORT_LINKS = [
   { label: "Shipping & Returns", href: "#shipping-returns" },
 ];
 
-export function FooterSection() {
+interface FooterSectionProps {
+  showTestimonials?: boolean;
+  showSeal?: boolean;
+}
+
+export function FooterSection({
+  showTestimonials = true,
+  showSeal = true,
+}: FooterSectionProps) {
   const [email, setEmail] = useState("");
   const [isJoined, setIsJoined] = useState(false);
 
@@ -71,71 +79,79 @@ export function FooterSection() {
           UPPER PART OF FOOTER: bg-[#181818]
           (Testimonials, Embossed Seal Logo, Brand Navigation)
          ========================================================= */}
-      <div className="w-full bg-[#181818] text-white pt-20 sm:pt-28 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-12 xl:px-16">
+      <div className="w-full bg-[#181818] text-white pt-14 sm:pt-24 lg:pt-28 pb-14 sm:pb-24 px-4 sm:px-6 lg:px-12 xl:px-16">
         <div className="w-full max-w-[1500px] mx-auto flex flex-col items-center">
           {/* =========================================================
               TOP: TESTIMONIALS
              ========================================================= */}
-          <div className="w-full">
-            {/* Eyebrow Heading with standard Reveal */}
-            <Reveal>
-              <h2 className="font-playfair text-xl sm:text-2xl text-white font-normal tracking-wide mb-8 sm:mb-12 md:mb-16">
-                Testimonials
-              </h2>
-            </Reveal>
+          {showTestimonials && (
+            <div className="w-full">
+              {/* Eyebrow Heading with standard Reveal */}
+              <Reveal>
+                <h2 className="font-playfair text-xl sm:text-2xl text-white font-normal tracking-wide mb-8 sm:mb-12 md:mb-16">
+                  Testimonials
+                </h2>
+              </Reveal>
 
-            {/* 3-Column Reviews with Stagger */}
-            <StaggerContainer
-              staggerChildren={0.12}
-              className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 md:gap-14 xl:gap-20 items-start"
-            >
-              {TESTIMONIALS.map((item) => (
-                <StaggerItem key={item.id} className="flex flex-col items-start text-left">
-                  {/* Thin dash rule */}
-                  <div className="w-8 h-[1px] bg-white/50 mb-3.5 sm:mb-5 md:mb-6" />
+              {/* 3-Column Reviews with Stagger */}
+              <StaggerContainer
+                staggerChildren={0.12}
+                className="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10 md:gap-14 xl:gap-20 items-start"
+              >
+                {TESTIMONIALS.map((item) => (
+                  <StaggerItem key={item.id} className="flex flex-col items-start text-left">
+                    {/* Thin dash rule */}
+                    <div className="w-8 h-[1px] bg-white/50 mb-3.5 sm:mb-5 md:mb-6" />
 
-                  {/* Review Quote - with natural mobile height */}
-                  <p className="font-playfair text-sm sm:text-[15px] lg:text-base text-white/90 font-normal leading-[1.42] sm:leading-[1.46] tracking-normal min-h-0 md:min-h-[135px] lg:min-h-[145px]">
-                    {item.quote}
-                  </p>
-
-                  {/* Author Info */}
-                  <div className="mt-3 sm:mt-4 md:mt-5">
-                    <p className="font-playfair text-base sm:text-[17px] text-white font-normal leading-tight">
-                      {item.author}
+                    {/* Review Quote - with natural mobile height */}
+                    <p className="font-playfair text-sm sm:text-[15px] lg:text-base text-white/90 font-normal leading-[1.42] sm:leading-[1.46] tracking-normal min-h-0 md:min-h-[135px] lg:min-h-[145px]">
+                      {item.quote}
                     </p>
-                    <p className="font-sans text-xs sm:text-[13px] text-neutral-400 font-light mt-1 leading-tight">
-                      {item.role}
-                    </p>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
-          </div>
+
+                    {/* Author Info */}
+                    <div className="mt-3 sm:mt-4 md:mt-5">
+                      <p className="font-playfair text-base sm:text-[17px] text-white font-normal leading-tight">
+                        {item.author}
+                      </p>
+                      <p className="font-sans text-xs sm:text-[13px] text-neutral-400 font-light mt-1 leading-tight">
+                        {item.role}
+                      </p>
+                    </div>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </div>
+          )}
 
           {/* =========================================================
               CENTER: BIG EMBOSSED SEAL LOGO (Reveal)
              ========================================================= */}
-          <Reveal
-            delay={0.1}
-            className="my-10 sm:my-16 lg:my-22 w-full max-w-4xl mx-auto flex flex-col items-center justify-center select-none px-4"
-          >
-            <div className="relative w-full max-w-[280px] xs:max-w-[340px] sm:max-w-[440px] lg:max-w-[520px] h-auto flex justify-center">
-              <Image
-                src="/images/jenwey-seal.webp"
-                alt="Jenwey Tea Co. Established in 2001 - Boston, MA"
-                width={600}
-                height={600}
-                sizes="(min-width: 1024px) 520px, (min-width: 640px) 440px, 80vw"
-                className="w-full h-auto max-h-[280px] xs:max-h-[340px] sm:max-h-[440px] lg:max-h-[500px] object-contain mx-auto"
-              />
-            </div>
-          </Reveal>
+          {showSeal && (
+            <Reveal
+              delay={0.1}
+              className="my-10 sm:my-16 lg:my-22 w-full max-w-4xl mx-auto flex flex-col items-center justify-center select-none px-4"
+            >
+              <div className="relative w-full max-w-[280px] xs:max-w-[340px] sm:max-w-[440px] lg:max-w-[520px] h-auto flex justify-center">
+                <Image
+                  src="/images/jenwey-seal.webp"
+                  alt="Jenwey Tea Co. Established in 2001 - Boston, MA"
+                  width={600}
+                  height={600}
+                  sizes="(min-width: 1024px) 520px, (min-width: 640px) 440px, 80vw"
+                  className="w-full h-auto max-h-[280px] xs:max-h-[340px] sm:max-h-[440px] lg:max-h-[500px] object-contain mx-auto"
+                />
+              </div>
+            </Reveal>
+          )}
 
           {/* =========================================================
               BRAND FOOTER NAVIGATION (Logo, Menu, Contact Us)
              ========================================================= */}
-          <Reveal className="w-full pt-8 sm:pt-12 flex flex-col md:flex-row justify-between items-start gap-12 lg:gap-16">
+          <Reveal
+            className={`w-full flex flex-col md:flex-row justify-between items-start gap-12 lg:gap-16 ${
+              showTestimonials || showSeal ? "pt-8 sm:pt-12" : ""
+            }`}
+          >
             {/* Left: Logo & Brand Tagline */}
             <div className="flex flex-col items-start max-w-sm">
               <div className="mb-6 text-white">
@@ -147,7 +163,7 @@ export function FooterSection() {
             </div>
 
             {/* Right: Menu & Contact Columns */}
-            <div className="grid grid-cols-2 gap-12 sm:gap-16 lg:gap-24">
+            <div className="w-full md:w-auto grid grid-cols-2 gap-6 sm:gap-16 lg:gap-24">
               {/* Menu Links */}
               <div className="flex flex-col items-start">
                 <p className="font-sans text-xs sm:text-sm text-neutral-300 font-normal mb-4 sm:mb-5">
@@ -167,14 +183,14 @@ export function FooterSection() {
               </div>
 
               {/* Contact Information */}
-              <div className="flex flex-col items-start">
+              <div className="flex flex-col items-start min-w-0">
                 <p className="font-sans text-xs sm:text-sm text-neutral-300 font-normal mb-4 sm:mb-5">
                   Contact us
                 </p>
                 <div className="flex flex-col space-y-2.5 sm:space-y-3 text-xs sm:text-sm text-neutral-400 font-light">
                   <a
                     href="mailto:info@jenweytea.com"
-                    className="hover:text-white transition-colors"
+                    className="hover:text-white transition-colors break-words"
                   >
                     Email: info@jenweytea.com
                   </a>
@@ -191,7 +207,7 @@ export function FooterSection() {
           BOTTOM PART OF FOOTER: bg-black
           (TEA, SUPPORT, Newsletter Signup & Copyright)
          ========================================================= */}
-      <div className="w-full bg-black text-white pt-14 sm:pt-18 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-12 xl:px-16 border-t border-neutral-900">
+      <div className="w-full bg-black text-white pt-14 sm:pt-18 pb-20 sm:pb-24 px-4 sm:px-6 lg:px-12 xl:px-16 border-t border-neutral-900">
         <Reveal className="w-full max-w-[1500px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-14 items-start">
             {/* Column 1: TEA */}

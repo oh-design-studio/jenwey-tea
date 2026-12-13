@@ -1,7 +1,10 @@
 "use client";
 
-import React, { useSyncExternalStore } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
+import { useLenis } from "lenis/react";
+import "lenis/dist/lenis.css";
 
 // Dynamically import ReactLenis so Lenis runtime JS is not part of the critical SSR / initial paint bundle
 const ReactLenis = dynamic(
@@ -19,6 +22,21 @@ function subscribeReducedMotion(callback: () => void) {
 
 function getReducedMotionSnapshot() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function LenisRouteSync() {
+  const pathname = usePathname();
+  const lenis = useLenis();
+
+  useEffect(() => {
+    if (!lenis) return;
+    const raf = requestAnimationFrame(() => {
+      lenis.resize();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [pathname, lenis]);
+
+  return null;
 }
 
 interface SmoothScrollProps {
@@ -51,6 +69,7 @@ export function SmoothScroll({ children }: SmoothScrollProps) {
         touchMultiplier: 1.5,
       }}
     >
+      <LenisRouteSync />
       {children}
     </ReactLenis>
   );

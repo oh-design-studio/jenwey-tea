@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { useLenis } from "lenis/react";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "cn";
 import { Reveal, StaggerContainer, StaggerItem } from "@/components/motion/reveal";
@@ -119,12 +120,16 @@ export const BOUTIQUE_PRODUCTS: BoutiqueProduct[] = [
 const INITIAL_COUNT = 12; // 3 rows * 4 columns
 
 export function BoutiqueCollection() {
+  const lenis = useLenis();
   const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const visibleProducts = BOUTIQUE_PRODUCTS.slice(0, visibleCount);
   const hasMore = visibleCount < BOUTIQUE_PRODUCTS.length;
 
   const handleLoadMore = () => {
     setVisibleCount(BOUTIQUE_PRODUCTS.length); // reveals remaining 2 rows (8 items)
+    requestAnimationFrame(() => {
+      lenis?.resize();
+    });
   };
 
   return (

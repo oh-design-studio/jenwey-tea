@@ -5,6 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-mulish: var(--font-mulish);
   --font-baskerville: var(--font-baskerville);
   --font-playfair: var(--font-playfair);
   --font-serif: var(--font-playfair);
@@ -137,6 +138,13 @@
 .libre-baskerville,
 .font-baskerville {
   font-family: var(--font-baskerville), "Libre Baskerville", Georgia, serif;
+  font-optical-sizing: auto;
+  font-style: normal;
+}
+
+.mulish,
+.font-mulish {
+  font-family: var(--font-mulish), "Mulish", sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
 }
