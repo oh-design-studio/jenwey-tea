@@ -10,7 +10,7 @@ interface MenuOverlayProps {
 
 const PRIMARY_LINKS = [
   { label: "HOME", href: "/" },
-  { label: "SHOP", href: "#shop" },
+  { label: "SHOP", href: "/shop" },
   { label: "ABOUT US", href: "/about-us" },
   { label: "LISA'S JOURNAL", href: "/journal" },
   { label: "TEA OF THE MONTH", href: "#tea-of-the-month" },

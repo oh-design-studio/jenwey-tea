@@ -32,7 +32,7 @@ const TESTIMONIALS = [
 
 const MENU_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Shop", href: "#shop" },
+  { label: "Shop", href: "/shop" },
   { label: "About Us", href: "/about-us" },
   { label: "Lisa's Journal", href: "/journal" },
   { label: "Wholesale", href: "#wholesale" },

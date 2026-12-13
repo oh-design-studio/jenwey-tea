@@ -10,7 +10,7 @@ export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: "SHOP", href: "#shop" },
+    { label: "SHOP", href: "/shop" },
     { label: "COLLECTIONS", href: "#collections" },
     { label: "TEA OF THE MONTH", href: "#tea-of-the-month" },
     { label: "HOSPITALITY", href: "#hospitality" },
