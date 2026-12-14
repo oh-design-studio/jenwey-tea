@@ -48,9 +48,10 @@ const TEA_LINKS = [
 ];
 
 const SUPPORT_LINKS = [
-  { label: "Privacy Policy", href: "#privacy-policy" },
-  { label: "Terms of Service", href: "#terms-of-service" },
-  { label: "Shipping & Returns", href: "#shipping-returns" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Terms of Service", href: "/terms-of-service" },
+  { label: "Returns Policy", href: "/returns-policy" },
+  { label: "Shipping Policy", href: "/shipping-policy" },
 ];
 
 interface FooterSectionProps {
