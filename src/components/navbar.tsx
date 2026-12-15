@@ -2,17 +2,20 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "cn";
 import { HamburgerIcon, CartIcon, Logo } from "@/components/icons";
 import { MenuOverlay } from "@/components/menu-overlay";
+import { useCart } from "@/components/providers/cart-provider";
 
 export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { totalCount, openCart } = useCart();
 
   const navLinks = [
     { label: "SHOP", href: "/shop" },
     { label: "COLLECTIONS", href: "#collections" },
-    { label: "TEA OF THE MONTH", href: "#tea-of-the-month" },
+    { label: "TEA OF THE MONTH", href: "/tea-of-the-month" },
     { label: "HOSPITALITY", href: "#hospitality" },
     { label: "FOOD ATELIER", href: "#food-atelier" },
   ];
@@ -77,22 +80,26 @@ export function Navbar() {
                 RIGHT SECTION: Login & Shopping Bag with Item Counter
                ========================================================= */}
             <div className="flex items-start justify-end gap-2.5 sm:gap-5 md:gap-7 flex-1">
-              {/* Login Button */}
-              <Button
-                variant="ghost"
-                className="font-heading text-[10px] sm:text-[11px] xl:text-[12px] font-medium tracking-[0.06em] text-[#ffffff] hover:text-white hover:bg-white/5 px-2 sm:px-2.5 py-1 sm:py-1.5 h-auto uppercase mt-1.5 sm:mt-2"
+              {/* Login Link */}
+              <Link
+                href="/login"
+                className={cn(
+                  buttonVariants({ variant: "ghost" }),
+                  "font-heading text-[10px] sm:text-[11px] xl:text-[12px] font-medium tracking-[0.06em] text-[#ffffff] hover:text-white hover:bg-white/5 px-2 sm:px-2.5 py-1 sm:py-1.5 h-auto uppercase mt-1.5 sm:mt-2"
+                )}
               >
                 LOG IN
-              </Button>
+              </Link>
 
               {/* Cart / Shopping Bag Button (Using official SVG with built-in count) */}
               <Button
                 variant="ghost"
                 size="icon"
-                className="text-white hover:text-white hover:bg-white/10 rounded-full h-10 w-10 sm:h-12 sm:w-12 shrink-0 p-0 flex items-center justify-center transition-transform hover:scale-105"
-                aria-label="Shopping Cart"
+                onClick={openCart}
+                className="text-white hover:text-white hover:bg-white/10 rounded-full h-10 w-10 sm:h-12 sm:w-12 shrink-0 p-0 flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                aria-label={`Shopping Cart (${totalCount} items)`}
               >
-                <CartIcon count={0} className="size-6 sm:size-7 md:size-8 text-white" />
+                <CartIcon count={totalCount} className="size-6 sm:size-7 md:size-8 text-white" />
               </Button>
             </div>
 

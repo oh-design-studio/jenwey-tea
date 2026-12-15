@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import type { ShopProduct } from "@/data/shop-products";
+import { useCart } from "@/components/providers/cart-provider";
 
 interface ProductDetailProps {
   product: ShopProduct;
@@ -26,6 +27,7 @@ export function ProductDetail({ product }: ProductDetailProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
+  const { addItem } = useCart();
 
   useEffect(() => {
     if (lightboxIndex === null) return;
@@ -115,9 +117,17 @@ export function ProductDetail({ product }: ProductDetailProps) {
   };
 
   const handleAddToCart = () => {
-    setCartNotice(
-      `Added ${quantity} × ${product.title} (${product.priceFormatted}) to your bag.`
-    );
+    addItem({
+      id: product.id,
+      title: product.title,
+      pricePaise: product.pricePaise,
+      priceFormatted: product.priceFormatted,
+      quantity,
+      image: product.images[0]?.src ?? "",
+      href: `/shop/${product.slug}`,
+      subtitle: product.weight,
+    });
+    setCartNotice(null);
   };
 
   const handleBuyNow = () => {
